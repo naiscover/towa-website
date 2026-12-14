@@ -35,6 +35,7 @@
 }
 
 .nav-links {
+  position: relative;
   display: flex;
   gap: clamp(4px, 1.5vw, 10px);
   margin: 0 0 0 auto;
@@ -56,9 +57,40 @@
   text-decoration: none;
 }
 
+.nav-links a {
+  position: relative;
+  z-index: 1;
+  transition: color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-links a:not([aria-current='page']):hover {
+  color: var(--violet);
+}
+
 .nav-links a[aria-current='page'] {
-  background: var(--night);
   color: #fff;
+}
+
+/* The black pill behind the current page, sliding between links. */
+.nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--night);
+  pointer-events: none;
+}
+
+.nav-pill.is-ready {
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill.is-ready {
+    transition: none;
+  }
 }
 
 .nav-soon {

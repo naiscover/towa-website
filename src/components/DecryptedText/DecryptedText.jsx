@@ -100,9 +100,12 @@ export default function DecryptedText({
   loop = false,
   loopDelay = 2000,
   hoverRadius = 0,
+  startDelay = 0,
   ...props
 }) {
   const chars = useMemo(() => Array.from(String(text ?? '')), [text]);
+  // While startDelay runs, the letters stay invisible instead of showing a frozen scramble.
+  const [waiting, setWaiting] = useState(startDelay > 0 && (animateOn === 'view' || animateOn === 'inViewHover'));
 
   const pool = useMemo(() => {
     const letters = chars.filter(char => !isSpace(char));
@@ -421,6 +424,7 @@ export default function DecryptedText({
     if (!viewTrigger && !loop) return;
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
+    let startTimer = 0;
     const observer = new IntersectionObserver(
       entries => {
         const visible = entries.some(entry => entry.isIntersecting);
@@ -428,7 +432,14 @@ export default function DecryptedText({
         if (!visible) return;
         if (viewTrigger && !playedRef.current) {
           playedRef.current = true;
-          engineRef.current?.startRun(true);
+          // startDelay (ms) holds the reveal, e.g. until a page intro has finished.
+          if (startDelay > 0) {
+            startTimer = setTimeout(() => {
+              setWaiting(false);
+              engineRef.current?.startRun(true);
+            }, startDelay);
+          }
+          else engineRef.current?.startRun(true);
         }
         const resume = pendingRef.current;
         pendingRef.current = null;
@@ -439,10 +450,11 @@ export default function DecryptedText({
     );
     observer.observe(node);
     return () => {
+      clearTimeout(startTimer);
       observer.disconnect();
       visibleRef.current = true;
     };
-  }, [animateOn, loop, chars]);
+  }, [animateOn, loop, chars, startDelay]);
 
   useIsomorphicLayoutEffect(() => {
     const previous = previousRef.current;
@@ -556,7 +568,7 @@ export default function DecryptedText({
     <motion.span className={parentClassName} ref={containerRef} style={styles.wrapper} {...animateProps} {...props}>
       <span style={styles.srOnly}>{chars.join('')}</span>
 
-      <span aria-hidden="true">
+      <span aria-hidden="true" style={waiting ? { visibility: 'hidden' } : undefined}>
         {groups.map(group =>
           typeof group === 'string' ? (
             group

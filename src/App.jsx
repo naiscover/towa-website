@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -67,6 +67,34 @@ export default function App() {
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [path]);
 
+  // One pill that slides to the current page's link.
+  const links = useRef(null);
+  const pill = useRef(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const active = links.current?.querySelector('a[aria-current="page"]');
+      const el = pill.current;
+      if (!active || !el) return;
+      el.style.width = `${active.offsetWidth}px`;
+      el.style.height = `${active.offsetHeight}px`;
+      el.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      // On phones the links scroll sideways; keep the current one in view.
+      const row = links.current;
+      if (row.scrollWidth > row.clientWidth) {
+        row.scrollTo({ left: active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
+      }
+    };
+    place();
+    // Let the first position land without sliding in from the left edge.
+    const ready = requestAnimationFrame(() => pill.current?.classList.add('is-ready'));
+    window.addEventListener('resize', place);
+    document.fonts?.ready.then(place);
+    return () => {
+      cancelAnimationFrame(ready);
+      window.removeEventListener('resize', place);
+    };
+  }, [path]);
+
   const { Page } = ROUTES[path];
 
   return (
@@ -75,7 +103,8 @@ export default function App() {
         <a className="nav-brand" href="#/">
           tokoyami towa<span lang="ja">常闇トワ</span>
         </a>
-        <ul className="nav-links">
+        <ul className="nav-links" ref={links}>
+          <li className="nav-pill" ref={pill} aria-hidden="true" />
           {NAV.map(item => (
             <li key={item.label}>
               {item.path ? (

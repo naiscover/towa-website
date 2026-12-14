@@ -45,7 +45,7 @@ export default function Biography() {
         <header className="bio-head" data-intro-fade>
           <p className="eyebrow">biography</p>
           <h1>
-            <DecryptedText text="Tokoyami Towa" animateOn="view" sequential speed={40} scrambleColor="#e35bc8" />
+            <DecryptedText text="Tokoyami Towa" animateOn="view" startDelay={1300} sequential speed={40} scrambleColor="#e35bc8" />
           </h1>
           <p className="bio-jp" lang="ja">
             常闇トワ
