@@ -1,0 +1,490 @@
+.mh {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  color: #f7f1ff;
+}
+
+/* ---------- the video ---------- */
+.mh-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--night);
+  /* Same melt as the main page: the video goes see-through toward the bottom. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, rgba(0, 0, 0, 0.55) 84%, rgba(0, 0, 0, 0.16) 94%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 70%, rgba(0, 0, 0, 0.55) 84%, rgba(0, 0, 0, 0.16) 94%, transparent 100%);
+}
+
+.mh-poster,
+.mh-video iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Cover the viewport with a 16:9 frame, a little oversized to hide YouTube's edges. */
+  width: calc(max(100vw, 177.78vh) * 1.2);
+  height: calc(max(56.25vw, 100vh) * 1.2);
+  translate: -50% -50%;
+  border: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.mh-poster {
+  filter: blur(18px) saturate(1.2);
+  scale: 1.1;
+}
+
+.mh-video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.is-playing .mh-video {
+  opacity: 1;
+}
+
+.mh-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(27, 19, 38, 0.55), transparent 22%),
+    radial-gradient(120% 60% at 0% 78%, rgba(27, 15, 52, 0.78), rgba(27, 15, 52, 0.25) 55%, transparent 80%),
+    linear-gradient(to top, rgba(143, 92, 240, 0.35), transparent 50%);
+}
+
+.mh-hit {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mh-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- hud ---------- */
+.mh-hud {
+  position: absolute;
+  top: 96px;
+  left: clamp(16px, 3vw, 40px);
+  right: clamp(16px, 3vw, 40px);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.mh-tag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  background: rgba(27, 19, 38, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+.mh-unmute {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: rgba(27, 19, 38, 0.45);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  animation: mh-breathe 2.4s ease-in-out infinite;
+}
+
+.mh-error {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(27, 19, 38, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.mh-error a {
+  color: var(--green);
+}
+
+/* ---------- title ---------- */
+.mh-front {
+  position: absolute;
+  left: clamp(16px, 4vw, 56px);
+  right: clamp(16px, 4vw, 56px);
+  bottom: calc(150px + 8vh);
+  pointer-events: none;
+}
+
+.mh-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px 0.4vw;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: rgba(247, 241, 255, 0.85);
+}
+
+.mh-title {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--size);
+  font-weight: 200;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  perspective: 900px;
+  filter: drop-shadow(0 10px 40px rgba(27, 19, 38, 0.45));
+}
+
+.mh-title-row {
+  display: grid;
+  width: max-content;
+}
+
+.mh-title-line {
+  grid-area: 1 / 1;
+}
+
+.mh-char {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+/* Hollow letters… */
+.mh-title-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(247, 241, 255, 0.95);
+}
+
+/* …that fill with ink from left to right as the song plays. */
+.mh-title-fill {
+  color: #f7f1ff;
+  -webkit-text-stroke: 1.4px #f7f1ff;
+  text-shadow: 0 0 28px rgba(227, 91, 200, 0.55);
+  clip-path: inset(-10% calc((1 - var(--p, 0)) * 100%) -10% 0);
+  transition: clip-path 0.3s linear;
+}
+
+.mh-feat {
+  margin: 8px 0 0 0.4vw;
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+/* equaliser, also used in the track list */
+.mh-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.mh-eq i {
+  width: 3px;
+  height: 30%;
+  border-radius: 2px;
+  background: var(--green);
+  transition: height 0.3s;
+}
+
+.is-playing .mh-eq i {
+  animation: mh-eq 0.9s ease-in-out infinite alternate;
+}
+
+.is-playing .mh-eq i:nth-child(2) {
+  animation-delay: -0.3s;
+  animation-duration: 0.7s;
+}
+
+.is-playing .mh-eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.is-playing .mh-eq i:nth-child(4) {
+  animation-delay: -0.15s;
+  animation-duration: 1.1s;
+}
+
+/* ---------- playbar ---------- */
+.mh-bar {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(24px, 6vh, 56px);
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: auto minmax(110px, 1fr) auto minmax(180px, 2.2fr) auto auto;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 22px);
+  width: min(1120px, calc(100% - 32px));
+  padding: 10px 14px 10px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 22px;
+  background: rgba(27, 19, 38, 0.62);
+  backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow: 0 30px 70px -30px rgba(27, 19, 38, 0.7);
+}
+
+.mh-bar-art {
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.mh-bar-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s;
+}
+
+.is-playing .mh-bar-art img {
+  animation: mh-spinpulse 6s linear infinite;
+}
+
+.mh-bar-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mh-bar-title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mh-bar-artist {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  opacity: 0.6;
+}
+
+.mh-bar-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mh-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    scale 0.2s;
+}
+
+.mh-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mh-btn:active {
+  scale: 0.92;
+}
+
+.mh-btn--main {
+  width: 46px;
+  height: 46px;
+  color: var(--night);
+  background: #f7f1ff;
+}
+
+.mh-btn--main:hover {
+  background: var(--green);
+}
+
+.mh-seek {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mh-time {
+  min-width: 34px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.mh-seek-track {
+  position: relative;
+  flex: 1;
+  height: 22px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.mh-seek-track::before,
+.mh-seek-fill {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 4px;
+  border-radius: 4px;
+  translate: 0 -50%;
+  transition: height 0.2s;
+}
+
+.mh-seek-track::before {
+  right: 0;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.mh-seek-fill {
+  width: calc(var(--p) * 100%);
+  background: linear-gradient(90deg, var(--violet), var(--pink));
+}
+
+.mh-seek-knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(227, 91, 200, 0.35);
+  translate: -50% -50%;
+  scale: 0;
+  transition: scale 0.2s;
+}
+
+.mh-seek-track:hover::before,
+.mh-seek-track:hover .mh-seek-fill,
+.mh-seek-track:focus-visible::before,
+.mh-seek-track:focus-visible .mh-seek-fill {
+  height: 7px;
+}
+
+.mh-seek-track:hover .mh-seek-knob,
+.mh-seek-track:focus-visible .mh-seek-knob {
+  scale: 1;
+}
+
+.mh-seek-track:focus-visible {
+  outline: none;
+}
+
+.mh-vol {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mh-vol-slider {
+  width: 110px;
+  color: #f7f1ff;
+}
+
+@keyframes mh-eq {
+  from {
+    height: 20%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+@keyframes mh-breathe {
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.08);
+  }
+}
+
+@keyframes mh-spinpulse {
+  50% {
+    scale: 1.12;
+  }
+}
+
+@media (max-width: 860px) {
+  .mh-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .mh-seek {
+    grid-column: 1 / -1;
+    order: 5;
+  }
+
+  .mh-vol-slider,
+  .mh-yt {
+    display: none;
+  }
+
+  .mh-vol {
+    position: absolute;
+    top: -52px;
+    right: 0;
+    border-radius: 999px;
+    background: rgba(27, 19, 38, 0.55);
+    backdrop-filter: blur(10px);
+  }
+
+  .mh-front {
+    bottom: 200px;
+  }
+
+  .mh-hud .mh-tag:last-child {
+    display: none;
+  }
+
+  .mh-unmute {
+    top: auto;
+    bottom: 360px;
+    left: clamp(16px, 4vw, 56px);
+    translate: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-unmute,
+  .is-playing .mh-eq i,
+  .is-playing .mh-bar-art img {
+    animation: none;
+  }
+}

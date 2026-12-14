@@ -1,0 +1,173 @@
+/* ---------- marquee ---------- */
+.music-marquee {
+  padding: 18px 0 8px;
+  overflow: hidden;
+}
+
+.music-marquee .scroller {
+  font-family: var(--font);
+  font-size: clamp(40px, 6.4vw, 92px);
+  font-weight: 100;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  filter: none;
+}
+
+/* ---------- discography ---------- */
+.disc {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(48px, 8vw, 100px) clamp(14px, 4vw, 48px) 40px;
+}
+
+.disc-head {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.disc-head h2 {
+  margin: 0;
+  font-size: clamp(34px, 5.5vw, 72px);
+  font-weight: 100;
+}
+
+.disc-note {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.disc-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.disc-item {
+  --lift: 0;
+  display: grid;
+  grid-template-columns: 34px 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  width: 100%;
+  padding: 10px 18px 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.disc-item:hover,
+.disc-item:focus-visible {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: var(--glass-edge);
+  translate: 8px 0;
+  outline: none;
+}
+
+.disc-item.is-active {
+  background: var(--night);
+  color: #f7f1ff;
+}
+
+.disc-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.is-active .disc-num {
+  color: var(--green);
+}
+
+.disc-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg-deep);
+}
+
+.disc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.35; /* hqdefault has letterbox bars */
+  transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.disc-item:hover .disc-thumb img {
+  scale: 1.5;
+}
+
+.disc-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: #fff;
+  background: rgba(27, 19, 38, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.disc-item:hover .disc-play,
+.is-active .disc-play {
+  opacity: 1;
+}
+
+.disc-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 200;
+}
+
+.disc-title small {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  opacity: 0.6;
+}
+
+.disc-len {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+@media (max-width: 560px) {
+  .disc-item {
+    grid-template-columns: 24px 84px minmax(0, 1fr);
+  }
+
+  .disc-len {
+    display: none;
+  }
+}
+
+.is-active .mh-eq i {
+  animation: mh-eq 0.9s ease-in-out infinite alternate;
+}
+
+.is-active .mh-eq i:nth-child(2) {
+  animation-duration: 0.7s;
+}
+
+.is-active .mh-eq i:nth-child(4) {
+  animation-duration: 1.1s;
+}
